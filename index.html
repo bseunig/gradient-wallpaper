@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nachglühen – Gradient-Wallpaper-Generator</title>
+  <meta name="description" content="Leuchtende Gradient-Wallpaper direkt im Browser erzeugen – mit Formen, Mesh-Verläufen, Wellen, Filmkorn und Export für Desktop, Smartphone und Tablet.">
+  <meta name="theme-color" content="#050507">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Umgebungslicht: verschwommene Kopie der Vorschau hinter der gesamten Oberfläche -->
+  <canvas id="ambient" class="ambient" width="48" height="48" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="masthead">
+      <div class="brand">
+        <h1 class="brand-title">Nachglühen</h1>
+        <p class="brand-sub">Gradient-Wallpaper-Generator <span class="dot">·</span> <span>rendert lokal in deinem Browser</span></p>
+      </div>
+      <div class="masthead-actions">
+        <button class="btn btn-ghost" id="btn-link" type="button" title="Link mit allen Einstellungen kopieren">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+          <span>Link kopieren</span>
+        </button>
+        <button class="btn btn-ghost" id="btn-reset" type="button" title="Alles auf den Ausgangszustand zurücksetzen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4h4"/></svg>
+          <span>Zurücksetzen</span>
+        </button>
+        <button class="btn btn-shuffle" id="btn-random" type="button" title="Zufälligen Look erzeugen (Taste R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" class="fill"/><circle cx="15.5" cy="15.5" r="1.2" class="fill"/><circle cx="12" cy="12" r="1.2" class="fill"/></svg>
+          <span>Zufall</span>
+          <kbd>R</kbd>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="preview-wrap" id="preview-wrap">
+        <canvas id="preview" class="preview" aria-label="Vorschau des Wallpapers"></canvas>
+        <div class="preview-fallback" id="fallback" hidden></div>
+      </div>
+
+      <section class="dock" aria-label="Format und Download">
+        <div class="dock-row">
+          <div class="tabs" role="tablist" id="cat-tabs"></div>
+        </div>
+        <div class="dock-row dock-format">
+          <div class="field grow" id="format-select-wrap">
+            <select id="format-select" aria-label="Auflösung"></select>
+          </div>
+          <div class="field custom-size" id="custom-size" hidden>
+            <input type="number" id="custom-w" min="64" max="16384" step="1" aria-label="Breite in Pixeln">
+            <span class="times">×</span>
+            <input type="number" id="custom-h" min="64" max="16384" step="1" aria-label="Höhe in Pixeln">
+          </div>
+          <button class="icon-btn" id="btn-rotate" type="button" title="Hoch-/Querformat tauschen" aria-label="Hoch- und Querformat tauschen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 14a8 8 0 0 0 6 6M21 10a8 8 0 0 0-6-6"/></svg>
+          </button>
+        </div>
+        <div class="dock-row dock-export">
+          <div class="seg" id="scale-seg" role="radiogroup" aria-label="Skalierung">
+            <button type="button" data-v="0.5">½×</button>
+            <button type="button" data-v="1" class="on">1×</button>
+            <button type="button" data-v="2">2×</button>
+          </div>
+          <div class="seg" id="type-seg" role="radiogroup" aria-label="Dateiformat">
+            <button type="button" data-v="image/png" class="on">PNG</button>
+            <button type="button" data-v="image/jpeg">JPG</button>
+            <button type="button" data-v="image/webp">WebP</button>
+          </div>
+          <label class="quality" id="quality-wrap" hidden>
+            <span>Qualität</span>
+            <input type="range" id="quality" min="0.6" max="1" step="0.01" value="0.94">
+            <output id="quality-out">94</output>
+          </label>
+        </div>
+        <button class="download" id="btn-download" type="button">
+          <span class="download-glow" aria-hidden="true"></span>
+          <span class="download-label">
+            <span class="download-title">Herunterladen</span>
+            <span class="download-meta" id="download-meta">PNG · 3840 × 2160</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+          <span class="download-progress" id="download-progress" aria-hidden="true"></span>
+        </button>
+        <p class="hint" id="format-hint"></p>
+      </section>
+    </main>
+
+    <aside class="panel" aria-label="Einstellungen">
+      <details class="sec" open>
+        <summary><span class="sec-no">01</span> Looks</summary>
+        <div class="looks" id="looks"></div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span class="sec-no">02</span> Stil</summary>
+        <div class="modes" id="modes" role="radiogroup" aria-label="Stil">
+          <button type="button" data-mode="glow">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="6" width="22" height="28" rx="7"/></svg>
+            Leuchtform
+          </button>
+          <button type="button" data-mode="mesh">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="14" r="7"/><circle cx="27" cy="18" r="6"/><circle cx="17" cy="28" r="6"/></svg>
+            Mesh
+          </button>
+          <button type="button" data-mode="waves">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 16c6-6 10 6 16 0s10 6 16 0M4 26c6-6 10 6 16 0s10 6 16 0"/></svg>
+            Wellen
+          </button>
+        </div>
+        <div class="seed-row">
+          <label for="seed">Seed</label>
+          <input type="number" id="seed" min="0" max="999999" step="1">
+          <button class="btn btn-ghost small" id="btn-seed" type="button">Neu würfeln</button>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span class="sec-no">03</span> Farben</summary>
+        <div class="palettes" id="palettes"></div>
+        <div class="gradient-editor">
+          <div class="gbar" id="gbar" title="Klicken, um einen Farbstopp hinzuzufügen">
+            <div class="gbar-fill" id="gbar-fill"></div>
+            <div class="gbar-handles" id="gbar-handles"></div>
+          </div>
+          <div class="stop-edit">
+            <label class="swatch" title="Farbe wählen">
+              <input type="color" id="stop-color">
+              <span id="stop-swatch"></span>
+            </label>
+            <input type="text" id="stop-hex" spellcheck="false" maxlength="7" aria-label="Hex-Farbwert">
+            <span class="stop-pos" id="stop-pos"></span>
+            <button class="icon-btn small" id="btn-stop-del" type="button" title="Farbstopp entfernen" aria-label="Farbstopp entfernen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+            </button>
+          </div>
+          <div class="gtools">
+            <button class="btn btn-ghost small" id="btn-reverse" type="button">Umkehren</button>
+            <button class="btn btn-ghost small" id="btn-spread" type="button">Gleichmäßig</button>
+            <button class="btn btn-ghost small" id="btn-colors" type="button">Farben würfeln</button>
+          </div>
+        </div>
+        <div class="row-inline">
+          <span>Hintergrund</span>
+          <label class="swatch" title="Hintergrundfarbe">
+            <input type="color" id="bg-color">
+            <span id="bg-swatch"></span>
+          </label>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span class="sec-no">04</span> <span id="shape-title">Form</span></summary>
+        <div class="shapes" id="shapes" data-modes="glow" role="radiogroup" aria-label="Form">
+          <button type="button" data-shape="rect" title="Abgerundetes Rechteck"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="4"/></svg></button>
+          <button type="button" data-shape="arch" title="Bogen"><svg viewBox="0 0 24 24"><path d="M5 21V10a7 7 0 0 1 14 0v11z"/></svg></button>
+          <button type="button" data-shape="ellipse" title="Ellipse / Kreis"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="9"/></svg></button>
+          <button type="button" data-shape="ring" title="Ring"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg></button>
+        </div>
+        <label class="toggle" data-modes="glow">
+          <input type="checkbox" id="keep-ratio">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          Proportional (Größe bezogen auf die kürzere Seite)
+        </label>
+        <div class="controls" data-group="shape"></div>
+      </details>
+
+      <details class="sec" open data-modes="glow">
+        <summary><span class="sec-no">05</span> Licht &amp; Rand</summary>
+        <div class="row-inline rim-row">
+          <span>Randfarbe</span>
+          <label class="swatch" title="Farbe, zu der der Rand hin gemischt wird">
+            <input type="color" id="rim-color">
+            <span id="rim-swatch"></span>
+          </label>
+        </div>
+        <div class="controls" data-group="light"></div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span class="sec-no" id="fx-no">06</span> Effekte</summary>
+        <div class="controls" data-group="fx"></div>
+        <label class="toggle">
+          <input type="checkbox" id="grain-color">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          Farbiges Korn
+        </label>
+      </details>
+
+      <footer class="panel-foot">
+        Doppelklick auf einen Regler setzt ihn zurück. Keine Uploads, kein Tracking, keine externen Dienste.
+      </footer>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
