@@ -10,6 +10,8 @@ WebGL2-Shader auf deinem Gerät: kein Login, keine Uploads, kein Tracking im Cod
 > das KI-Modell von Anthropic, geschrieben. Ein Mensch hat die Seite ausprobiert, den Code
 > aber nicht geprüft. Mehr dazu unter [Entwicklung mit Claude](#entwicklung-mit-claude).
 
+![Oberfläche von Nachglühen: Vorschau eines leuchtenden Farbverlaufs, daneben Looks, Stile und Farben, darunter der Export](docs/screenshots/oberflaeche.jpg)
+
 ## Funktionen
 
 - **Drei Stile:** Leuchtform (Rechteck, Bogen, Ellipse, Ring), Mesh-Gradient und Wellen
@@ -51,7 +53,8 @@ Ein Doppelklick auf `index.html` genügt nicht, weil Browser ES-Module nicht üb
 ### Auf einem eigenen Server
 
 Es genügt, `index.html`, `css/`, `js/` und `assets/` auszuliefern. Lege `LICENSE` und
-`THIRD-PARTY-NOTICES.md` dazu, damit die Lizenzhinweise erhalten bleiben.
+`THIRD-PARTY-NOTICES.md` dazu, damit die Lizenzhinweise erhalten bleiben. Passe in `index.html`
+die Adressen in `og:url` und `og:image` an, sonst zeigen geteilte Links auf die Originalseite.
 
 ### Mit GitHub Pages
 
