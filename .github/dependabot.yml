@@ -1,0 +1,11 @@
+# Hält die per Commit-SHA festgesetzten GitHub Actions aktuell.
+# Andere Abhängigkeiten hat das Projekt nicht.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
