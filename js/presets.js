@@ -148,7 +148,7 @@ export const FORMATS = {
     { name: 'iPhone Air', w: 1260, h: 2736 },
     { name: 'iPhone 16 Plus / 15 Pro Max', w: 1290, h: 2796 },
     { name: 'iPhone 16 / 15 / 15 Pro', w: 1179, h: 2556 },
-    { name: 'Galaxy S24 / S25 Ultra', w: 1440, h: 3120 },
+    { name: 'Galaxy S24 Ultra / S25 Ultra', w: 1440, h: 3120 },
     { name: 'Pixel 9 Pro', w: 1280, h: 2856 },
     { name: 'Android FHD+ (20:9)', w: 1080, h: 2400 },
     { name: 'Android QHD+ (20:9)', w: 1440, h: 3200 },

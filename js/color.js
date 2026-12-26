@@ -1,10 +1,9 @@
 // Farbumrechnungen (sRGB ⇄ linear ⇄ OKLab/OKLCh) und Zufallspaletten.
 // OKLab nach Björn Ottosson: https://bottosson.github.io/posts/oklab/
+// Quellen und Lizenzen: THIRD-PARTY-NOTICES.md
 
 export function hexToRgb(hex) {
-  let h = hex.replace('#', '').trim();
-  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-  const n = parseInt(h, 16);
+  const n = parseInt(hex.slice(1), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
@@ -69,7 +68,8 @@ export function sampleStops(stops, t) {
   return c;
 }
 
-// Deterministischer Zufallsgenerator (mulberry32), damit ein Seed reproduzierbar ist.
+// Deterministischer Zufallsgenerator, damit ein Seed reproduzierbar ist.
+// mulberry32 von Tommy Ettinger (CC0 1.0).
 export function rng(seed) {
   let a = seed >>> 0;
   return () => {

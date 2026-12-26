@@ -124,6 +124,16 @@ function loadFromHash() {
   }
 }
 
+// Link in einen bereits geöffneten Tab eingefügt (replaceState löst dieses Ereignis nicht aus)
+window.addEventListener('hashchange', () => {
+  clearTimeout(hashTimer);
+  const next = location.hash.length > 1 ? loadFromHash() : clone(DEFAULTS);
+  if (!next) return toast('Der Link enthält keine gültigen Einstellungen.');
+  state = next;
+  selStop = 0;
+  syncAll();
+});
+
 let hashTimer = 0;
 function saveHash() {
   clearTimeout(hashTimer);
@@ -472,7 +482,8 @@ $('#btn-link').addEventListener('click', async () => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.target.closest('input, select, textarea, [contenteditable]')) return;
+  // In Textfeldern ist R ein Buchstabe, auf Reglern und Schaltern dagegen frei
+  if (e.target.closest('input:not([type=range], [type=checkbox]), select, textarea, [contenteditable]')) return;
   randomize();
 });
 
@@ -664,7 +675,7 @@ $('#quality').addEventListener('input', (e) => {
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
 async function download() {
-  if (!renderer) return;
+  if (!renderer) return toast('Ohne WebGL2 ist kein Export möglich.');
   const btn = $('#btn-download');
   const bar = $('#download-progress');
   const { w, h } = outputSize();

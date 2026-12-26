@@ -2,6 +2,7 @@
 // von der Auflösung: Vorschau und Export nutzen exakt denselben Code.
 // Große Exporte werden in Kacheln gerendert (uTile), daher arbeitet alles
 // mit absoluten Bildkoordinaten statt mit gl_FragCoord.
+// Quellen und Lizenzen übernommener Funktionen: THIRD-PARTY-NOTICES.md
 
 export const VERTEX = `#version 300 es
 in vec2 aPos;
@@ -86,6 +87,7 @@ vec3 gradLab(float t) {
 }
 
 // ---------- Rauschen ----------
+// pcg2d: Copyright 2020 Mark Jarzynski & Marc Olano (MIT)
 uvec2 pcg2d(uvec2 v) {
   v = v * 1664525u + 1013904223u;
   v.x += v.y * 1664525u; v.y += v.x * 1664525u;
@@ -128,6 +130,7 @@ float vnoise(vec2 p, uint salt) {
 }
 
 // ---------- Formen (Signed Distance Functions, negativ = innen) ----------
+// sdRoundBox: Copyright Inigo Quilez (MIT)
 float sdRoundBox(vec2 p, vec2 b, vec4 r) { // r: oben rechts, unten rechts, oben links, unten links
   r.xy = (p.x > 0.0) ? r.xy : r.zw;
   r.x = (p.y > 0.0) ? r.x : r.y;
@@ -135,6 +138,7 @@ float sdRoundBox(vec2 p, vec2 b, vec4 r) { // r: oben rechts, unten rechts, oben
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r.x;
 }
 // Iterative Ellipsen-Distanz (robust, auch für Kreise)
+// Verfahren nach ellipse_demo, Copyright (c) 2017 Carl Chatfield (MIT)
 float sdEllipse(vec2 p, vec2 ab) {
   vec2 pa = abs(p);
   float tx = 0.70710678, ty = 0.70710678;
